@@ -10,7 +10,7 @@
 - **Registration transaction:** [CCDExplorer testnet receipt](https://ccdexplorer.io/testnet/transaction/928831783019c62b2b1b9401b576395888ad21e58aee7b0a70e9c47bc8541d54).
 - **Agent Card URL recorded in registry:** https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/.well-known/agent-card.json
 - **On-chain/indexed metadata SHA-256:** `f78e1f7014d29fd8fc7f9b4df598854789307c2bf2d3fbd02322de4cc19f0181`.
-- **Actual hosted raw bytes** independently fetched November 28: HTTP 200; **1,859 bytes**; SHA-256 `f911bd86c63c42f0acdcd791ed61a2acd22bec1b56a9f8326f70fbd250425cde`. The current card still describes itself as unregistered.
+- **Updated card v0.2.0** (commit `4ab67d8b5e75f0beff92089e6e8448deb062e9ea`): independently fetched with cache-busting, HTTP 200, 3,240 bytes, SHA-256 `1995dc26d4141d9c4539d9f357e00701f086e852eaf13bcd3a4cfefc82911dc9`. The official badge checker confirms extension conformance, ownership and contract references, but returns `badge_valid: false` because the on-chain hash has not yet been updated. Cached clients may still see v0.1.0; revalidate before trusting. [Official testnet badge check](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9UHQntwxQSpJ8qQdmJ?network=testnet).
 - **CRITICAL MISMATCH:** these hashes are different. The current hosted card is **not** proven bound to the registry commitment. Do **not** display it as integrity verified or claim a successful issuer-owned positive demo until the registration metadata is legitimately reconciled on-chain. Changing website text alone will not solve the commitment mismatch. Registration itself remains confirmed.
 - Earlier positive verifier tests used an independently owned third-party agent #1375, not #1557.
 - No payment, x402, autonomous trading or prize has been demonstrated/awarded.
@@ -21,7 +21,7 @@
 
 ## Known next steps
 
-1. Examine official CIS-8004 registration metadata update/amendment support; if unavailable, avoid a duplicate paid registration without reviewing the remedy. Preserve both recorded hashes.
+1. The official build-set-agent-uri endpoint has generated a `CIS-8004.setAgentURI` payload for the new hash on testnet contract 12802.0. Submit through a supported owner-authorized signing flow; then verify the receipt and official badge checker. No duplicate registration is needed. The dashboard currently exposes no metadata-edit control.
 2. Run an owned #1557 positive test **only after** the metadata bytes/hashes reconcile; preserve negative tests.
 3. Produce an original playable <=3-minute demonstration that transparently shows confirmed registration and current limitations.
 4. Submit the existing Encode Club project by **December 9, 2026, 23:59 UTC** with public code, demo video, testnet receipt and candid limitations.
