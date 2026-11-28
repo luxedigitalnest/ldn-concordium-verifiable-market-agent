@@ -1,0 +1,70 @@
+name: Record live Concordium demo
+on:
+  push:
+    paths:
+      - '.github/workflows/record-live-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm install --no-save --ignore-scripts playwright && npx playwright install --with-deps chromium
+      - name: Record actual live application
+        run: |
+          mkdir -p recordings
+          cat > capture.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const ctx = await browser.newContext({viewport:{width:1280,height:720},recordVideo:{dir:'recordings',size:{width:1280,height:720}}});
+          const page = await ctx.newPage();
+          const base = 'https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/';
+          const pause = ms => page.waitForTimeout(ms);
+          try {
+            await page.goto(base,{waitUntil:'domcontentloaded'});
+            await page.locator('#verdict').filter({hasText:/VERIFIED: Active/}).waitFor({timeout:30000});
+            await pause(4500);
+            await page.getByRole('region',{name:'2. Independently inspect the evidence'}).scrollIntoViewIfNeeded();
+            await pause(6500);
+            await page.getByRole('button',{name:'Generate verified-gated historical brief'}).click();
+            await page.getByRole('heading',{name:'Source-attributed historical analysis'}).scrollIntoViewIfNeeded();
+            await pause(6500);
+            await page.getByRole('textbox',{name:'CIS-8004 registry token ID'}).fill('1557');
+            await page.getByRole('button',{name:'Verify on Concordium'}).click();
+            await page.waitForFunction(()=>/NOT VERIFIED:|VERIFIED: Active/.test(document.querySelector('#verdict')?.textContent||''),{},{timeout:30000});
+            const verdict=await page.locator('#verdict').innerText();
+            console.log('Own agent verdict:',verdict);
+            await page.locator('#verdict').scrollIntoViewIfNeeded();
+            await pause(5500);
+            await page.getByRole('region',{name:'2. Independently inspect the evidence'}).scrollIntoViewIfNeeded();
+            await pause(6500);
+            const gated=page.getByRole('button',{name:'Generate verified-gated historical brief'});
+            await gated.scrollIntoViewIfNeeded();
+            if(verdict.includes('NOT VERIFIED:') && !(await gated.isDisabled())) throw Error('Fail-closed gate failed');
+            await pause(4500);
+            await page.getByRole('textbox',{name:'CIS-8004 registry token ID'}).fill('999999');
+            await page.getByRole('button',{name:'Verify on Concordium'}).click();
+            await page.locator('#verdict').filter({hasText:/NOT VERIFIED:/}).waitFor({timeout:30000});
+            if(!(await gated.isDisabled())) throw Error('Nonexistent agent was allowed');
+            await page.locator('#verdict').scrollIntoViewIfNeeded();
+            await pause(4500);
+          } finally {await ctx.close();await browser.close();}
+          EOF
+          node capture.mjs
+      - name: Encode and validate video
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
+          ffmpeg -y -i "$(find recordings -name '*.webm' -print -quit)" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart demo.mp4
+          python -c "import subprocess; d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1','demo.mp4'])); print('Duration seconds:',d); assert 0<d<=180"
+      - name: Publish public video asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "live-demo-${GITHUB_RUN_ID}" demo.mp4 --title "LDN live browser demo" --notes "Actual recorded public verifier session: third-party positive example, owned agent 1557 current verdict, and invalid ID negative control. No payment or award claimed."
