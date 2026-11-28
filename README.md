@@ -1,33 +1,32 @@
 # LDN Verifiable Market Agent — Concordium Trusted Agents Hackathon
 
-**Project stage: functional read-only verification prototype, wallet registration pending.** The existing LuxeDigitalNest Encode Club team/project is registered. A working demonstration does not establish that LuxeDigitalNest owns a CIS-8004 agent; no on-chain token or transaction has been claimed for our project.
+**Status verified November 28, 2026: owned agent #1557 registered on Concordium TESTNET; existing verifier prototype is live, but its own Agent Card integrity verification currently fails due to a hash mismatch. No end-to-end issuer-owned trust gate success is claimed.**
 
-## Live application
+## Actual on-chain registration
 
-[Open the original, public live verifier](https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/)
+- **Agent:** #1557, `active`, `native`, marked **Verified by Concordium** in the official Testnet Agent Registry dashboard.
+- **Owner:** `4Lmk7VdbMib5aqnKVEHY1yHr8GsJA4ADVjacG48xSbP3QK6x9i`
+- **Contract:** #12802.
+- **Registration transaction:** [CCDExplorer testnet receipt](https://ccdexplorer.io/testnet/transaction/928831783019c62b2b1b9401b576395888ad21e58aee7b0a70e9c47bc8541d54).
+- **Agent Card URL recorded in registry:** https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/.well-known/agent-card.json
+- **On-chain/indexed metadata SHA-256:** `f78e1f7014d29fd8fc7f9b4df598854789307c2bf2d3fbd02322de4cc19f0181`.
+- **Actual hosted raw bytes** independently fetched November 28: HTTP 200; **1,859 bytes**; SHA-256 `f911bd86c63c42f0acdcd791ed61a2acd22bec1b56a9f8326f70fbd250425cde`. The current card still describes itself as unregistered.
+- **CRITICAL MISMATCH:** these hashes are different. The current hosted card is **not** proven bound to the registry commitment. Do **not** display it as integrity verified or claim a successful issuer-owned positive demo until the registration metadata is legitimately reconciled on-chain. Changing website text alone will not solve the commitment mismatch. Registration itself remains confirmed.
+- Earlier positive verifier tests used an independently owned third-party agent #1375, not #1557.
+- No payment, x402, autonomous trading or prize has been demonstrated/awarded.
 
-This is an independent educational agent-trust gate using the real [Concordium Agent Registry Indexer](https://agent-registry-indexer.concordium.com/) and the browser's Web Crypto API. It:
+## Live read-only verifier
 
-1. Fetches a public agent record on the selected Concordium network, rather than inventing registry status.
-2. Checks the record is `Active` with a valid Concordium owner account and HTTPS Agent Card.
-3. Checks the indexer's reported synchronization lag and freshness; rejects unknown/stale/offline records.
-4. Fetches the actual Agent Card **raw bytes** and computes their SHA-256, requiring an exact match with the indexed on-chain `metadata_hash_hex`.
-5. Unlocks an original market-breadth report only if all the checks pass. This report uses a **historical**, genuine ten-coin CoinMarketCap sample recorded **November 20, 2026**, from the separately submitted [LDN CMC Radar](https://github.com/luxedigitalnest/ldn-cmc-market-radar) project. It makes no current price, profitability, verified-identity or trading claims.
+[Launch public demo](https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/). The verifier checks active registry status, freshness and raw Agent Card hash, and gates a dated historical market report. A hash failure must fail closed.
 
-**Live positive test on November 21, 2026:** independent third-party TESTNET agent `#1375`, registered with a different owner, returned `Active`; the fetched card's SHA-256 matched the indexer hash; the report unlocked: eight non-stablecoin assets, eight declining, median 24-hour change −3.90% in the old recorded sample.
+## Known next steps
 
-**Negative live test:** query agent `#999999` → indexer HTTP 404 → **NOT VERIFIED**, report-generation button disabled.
+1. Examine official CIS-8004 registration metadata update/amendment support; if unavailable, avoid a duplicate paid registration without reviewing the remedy. Preserve both recorded hashes.
+2. Run an owned #1557 positive test **only after** the metadata bytes/hashes reconcile; preserve negative tests.
+3. Produce an original playable <=3-minute demonstration that transparently shows confirmed registration and current limitations.
+4. Submit the existing Encode Club project by **December 9, 2026, 23:59 UTC** with public code, demo video, testnet receipt and candid limitations.
 
-The positive-test agent is **not owned or operated by LuxeDigitalNest**. On-chain registration of the LuxeDigitalNest account has **not** occurred, so this is a registry-verification integration rather than complete issuer registration.
-
-## Source and evidence
-
-- [GitHub Actions run: 21 genuine Node tests passed, 0 failed](https://github.com/luxedigitalnest/ldn-concordium-verifiable-market-agent/actions/runs/44907614636).
-- [Canonical trust policy](docs/trust.js), [browser client](docs/app.js), [read-only UI](docs/index.html), [21 negative/positive tests](tests/trust.test.mjs).
-- [Actual historical CMC data source](docs/market-sample.json), with observation timestamp and original repo attribution.
-- [Original LDN Agent Card pre-registration document](docs/.well-known/agent-card.json) available at [the live .well-known URL](https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/.well-known/agent-card.json). The public URL returned **HTTP 200** and 1,859 bytes. Downloaded SHA-256 on November 21, 2026: `f911bd86c63c42f0acdcd791ed61a2acd22bec1b56a9f8326f70fbd250425cde`.
-- **Important:** This is a precursor card with explicit `registrationStatus: unregistered` and **no** Concordium badge or token address. It is **not** an anchored/verified Agent Card until registered with the wallet and on-chain hash.
-
+---
 ## Reproduction
 
 Node.js 22+; no API keys, tokens, wallet connection, private data or paid infrastructure:
@@ -40,21 +39,9 @@ npm test
 
 Public HTTP(S) data sources: `GET https://agent-registry-indexer.concordium.com/status` and `/agents/{token}?network=testnet` plus the exact hosted Agent Card. The UI uses no-wallet, no-payments read-only `fetch`.
 
-## Existing linked wallet — critical network mismatch
+## Registration history and current integrity issue
 
-The authenticated Agent Registry dashboard showed a **connected Concordium Mainnet** account ending in `xixhX8Cj`. The `My Agents` section had **no agents** on Mainnet. The user is working toward a **free Testnet hackathon proof**, so do NOT sign a transaction on Mainnet as a substitute.
-
-The official browser-wallet documentation says Mainnet and Testnet are **distinct wallet account/identity namespaces** and that the network must be changed under wallet extension **Menu → Network → Testnet**; the website's network selector is disabled while a wallet session is connected. The Mainnet connection did not automatically provide a Testnet account.
-
-Once the wallet is on Testnet, the complete free path is:
-
-1. Open the official [testnet Agent Registry](https://testnet-agent-registry.concordium.com/dashboard) and connect the existing wallet on Testnet; note the new native owner address.
-2. Verify `My Agents` shows no existing entry for LDN before minting, to avoid duplicates.
-3. Publish a final Agent Card with the actual Testnet owner account and correct CIS-8004 extension generated using official `build_agent_card`. Register it with its exact HTTP-200 hosted raw-byte SHA-256, not the preliminary card hash above if the content changes.
-4. Review the registry and wallet's real transaction network, contract, and fee; sign in the **user's wallet UI**. Do not export any secret or claim registration without an actual chain receipt.
-5. Verify the resulting token ID / CIS-2 badge, owner, `Active` status, card URI and hash using the official indexer / MCP badge-check. Record Concordium testnet explorer transaction hash.
-6. Produce an original ≤3-minute real demo and submit the existing registered Encode Club project with a genuinely working agent badge by **December 9, 2026, 23:59 UTC**. Checkpoint 1 previously stated no submission was needed.
-7. Payment / x402 integrations are optional enhancements requiring genuine working code and network receipts, never made-up transaction IDs.
+Previously linked Mainnet credentials were replaced by the Testnet registration described above. This registration is verified; the **card hash mismatch remains unresolved**.
 
 ## Safety and limits
 
