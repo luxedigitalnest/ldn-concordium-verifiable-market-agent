@@ -44,7 +44,7 @@ async function checkRegistry(){
   const v=decision.accepted;
   $('verdict').dataset.status=v?'pass':'fail';
   say('verdict',v?
-   'VERIFIED: Active CIS-8004 indexer record, recent testnet sync and an exact SHA-256 match for the fetched Agent Card. This does NOT establish verified human identity or our ownership of this agent.':
+   'VERIFIED: Active CIS-8004 indexer record, recent network sync and an exact SHA-256 match for the fetched Agent Card. This check alone does NOT prove human identity, wallet control or financial accuracy.':
    'NOT VERIFIED: '+decision.failures.join(' · '));
   $('details').hidden=false;
   $('report').disabled=!v;

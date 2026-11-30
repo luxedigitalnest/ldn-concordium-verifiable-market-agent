@@ -4,7 +4,8 @@
 export const INDEXER='https://agent-registry-indexer.concordium.com';
 export const DEFAULT_NETWORK='testnet';
 export const ALLOWED_NETWORKS=Object.freeze(['testnet','mainnet']);
-export const SAMPLE_TESTNET_TOKEN=1375; // externally owned public sample; NOT LDN's own registration.
+export const SAMPLE_TESTNET_TOKEN=1557; // LDN-owned testnet agent, verified 2026-11-30.
+export const THIRD_PARTY_TESTNET_TOKEN=1375; // independent comparison sample.
 
 export function parseToken(input) {
   const text=String(input).trim();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {INDEXER,DEFAULT_NETWORK,SAMPLE_TESTNET_TOKEN,parseToken,normalizeHexHash,sha256,evaluateRegistryEvidence,marketBreadth,makeReport} from '../docs/trust.js';
+import {INDEXER,DEFAULT_NETWORK,SAMPLE_TESTNET_TOKEN,THIRD_PARTY_TESTNET_TOKEN,parseToken,normalizeHexHash,sha256,evaluateRegistryEvidence,marketBreadth,makeReport} from '../docs/trust.js';
 import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
 if(!globalThis.crypto?.subtle)globalThis.crypto=webcrypto;
@@ -10,11 +10,11 @@ const rec={network:'testnet',token_id:1375,status:'Active',agent_uri:'https://ra
 const okHealth={networks:{testnet:{lag_blocks:0,last_synced_at:'2026-11-21T13:04:42.000Z',chain_height:51103845}}};
 const decide=(r=rec,extra={})=>evaluateRegistryEvidence({network:'testnet',record:r,health:okHealth,cardHash:SAME_HEX,now:NOW,...extra});
 
-test('official registry URL and sample are explicitly testnet, not LDN identity',()=>{
+test('default is owned testnet agent; comparison remains explicitly third-party',()=>{
  assert.equal(INDEXER,'https://agent-registry-indexer.concordium.com');
- assert.equal(DEFAULT_NETWORK,'testnet');assert.equal(SAMPLE_TESTNET_TOKEN,1375);
+ assert.equal(DEFAULT_NETWORK,'testnet');assert.equal(SAMPLE_TESTNET_TOKEN,1557);assert.equal(THIRD_PARTY_TESTNET_TOKEN,1375);
  const docs=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
- assert.match(docs,/THIRD-PARTY agent/);assert.match(docs,/not operated or registered by LuxeDigitalNest/);
+ assert.match(docs,/THIRD-PARTY agent/);assert.match(docs,/id="token" value="1557"/);assert.match(docs,/not operated or registered by LuxeDigitalNest/);
 });
 test('accepts only safe numeric token IDs',()=>{assert.equal(parseToken('1375'),1375);assert.equal(parseToken('0'),0);for(const v of ['-1','1.3','1e6','foo','99999999999999999999','01'])assert.throws(()=>parseToken(v));});
 test('validates and normalizes SHA256 commitments',()=>{assert.equal(normalizeHexHash('0x'+'A'.repeat(64)),'a'.repeat(64));assert.throws(()=>normalizeHexHash('abc'));});
