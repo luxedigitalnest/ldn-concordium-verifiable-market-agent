@@ -1,6 +1,6 @@
 # LDN Verifiable Market Agent
 
-Concordium Trusted Agents Hackathon — verified November 30, 2026. Owned testnet agent #1557 is Active. The official badge checker returned `badge_valid: true`, all 13 checks true, zero issues. The browser independently checked the published bytes and enabled a historical report. A nonexistent-agent control (999999999) returned HTTP 404 and blocked reporting. Recheck live evidence; validity can change.
+Concordium Trusted Agents Hackathon — verified November 30, 2026. Owned testnet agent #1557 is Active. The official badge checker returned `badge_valid: true`, all 14 boolean checks true, zero issues. The browser independently checked the published bytes and enabled a historical report. A nonexistent-agent control (999999999) returned HTTP 404 and blocked reporting. Recheck live evidence; validity can change.
 
 ## Evidence
 - Registry 12802,0, testnet; owner `4Lmk7VdbMib5aqnKVEHY1yHr8GsJA4ADVjacG48xSbP3QK6x9i`.
@@ -9,6 +9,7 @@ Concordium Trusted Agents Hackathon — verified November 30, 2026. Owned testne
 - [Official badge check](https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9UHQntwxQSpJ8qQdmJ).
 - [Hosted card](https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/.well-known/agent-card.json) SHA-256 `1995dc26d4141d9c4539d9f357e00701f086e852eaf13bcd3a4cfefc82911dc9`. Never change the anchored bytes without reconciling the commitment.
 - [Live demo](https://luxedigitalnest.github.io/ldn-concordium-verifiable-market-agent/). Default #1557. #1375 is an independently owned comparison agent, not ours.
+- [Current Nov 30 demo video](https://github.com/luxedigitalnest/ldn-concordium-verifiable-market-agent/releases/download/verified-agent-1557-demo-20261130/demo.mp4), 16.4 seconds, public download and full decoding verified.
 - [Original Nov 28 video](https://github.com/luxedigitalnest/ldn-concordium-verifiable-market-agent/releases/download/live-demo-46174770264/demo.mp4) records the historical state before repair. The current live demo and successful transaction supersede that mismatch.
 
 ## Reproduction
