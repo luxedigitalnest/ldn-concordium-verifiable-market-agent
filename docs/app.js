@@ -1,4 +1,4 @@
-import {INDEXER,ALLOWED_NETWORKS,SAMPLE_TESTNET_TOKEN,parseToken,sha256,evaluateRegistryEvidence,makeReport} from './trust.js';
+import {INDEXER,ALLOWED_NETWORKS,SAMPLE_TESTNET_TOKEN,parseToken,sha256,evaluateRegistryEvidence,makeReport} from './trust.js?v=20261130-repair';
 const $=id=>document.getElementById(id);
 const state={trust:null,agent:null,health:null,sample:null,network:'testnet',token:SAMPLE_TESTNET_TOKEN};
 function say(id,message){$(id).textContent=String(message)}
